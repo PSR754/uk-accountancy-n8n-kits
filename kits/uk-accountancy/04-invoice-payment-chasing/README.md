@@ -102,6 +102,10 @@ source and rebuild, or the drift check will flag the workflow.
 
 Fill in `.env` from `.env.example`, or edit the defaults at the top of the
 `Build Config` node if you are on n8n Cloud, where Code nodes cannot read `$env`.
+The sheet id (`INVOICE_TRACKER_SHEET_ID`) is read by the Google Sheets nodes,
+not by `Build Config`. On self-hosted n8n set it in the environment (and allow env
+access with `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`). On n8n Cloud, paste the id
+into each Google Sheets node in place of the expression.
 
 The ones that matter on day one:
 
