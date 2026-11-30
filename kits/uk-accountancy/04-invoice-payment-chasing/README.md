@@ -92,7 +92,7 @@ source and rebuild, or the drift check will flag the workflow.
 
 ### 4. Attach the credentials
 
-- A **Google Sheets** credential on all five Google Sheets nodes. A service
+- A **Google Sheets** credential on all seven Google Sheets nodes. A service
   account is strongly preferred: a personal OAuth client left in "Testing" status
   has its token revoked by Google every seven days, and the workflow silently
   stops. Share the sheet with the service account's email address.
@@ -104,8 +104,14 @@ Fill in `.env` from `.env.example`, or edit the defaults at the top of the
 `Build Config` node if you are on n8n Cloud, where Code nodes cannot read `$env`.
 The sheet id (`INVOICE_TRACKER_SHEET_ID`) is read by the Google Sheets nodes,
 not by `Build Config`. On self-hosted n8n set it in the environment (and allow env
-access with `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`). On n8n Cloud, paste the id
-into each Google Sheets node in place of the expression.
+access with `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`). That setting lets anyone who
+can edit workflows on the instance read every environment variable, so keep
+secrets in n8n credentials, not in the environment. On n8n Cloud, or if you would
+rather not change that setting, paste the id into all seven Google Sheets nodes
+in place of the expression: Read Invoices, Read Sent Log, Read Run Control,
+Append To Sent Log, Mark Invoice Chased, Append Run Log, and Record Hold (on the
+hold webhook path). A node you miss fails, and a missed Append To Sent Log means
+a re-run that day emails the same client again.
 
 The ones that matter on day one:
 
