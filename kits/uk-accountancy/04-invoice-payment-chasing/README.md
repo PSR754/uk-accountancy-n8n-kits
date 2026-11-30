@@ -96,22 +96,29 @@ source and rebuild, or the drift check will flag the workflow.
   account is strongly preferred: a personal OAuth client left in "Testing" status
   has its token revoked by Google every seven days, and the workflow silently
   stops. Share the sheet with the service account's email address.
-- An **SMTP** or **Gmail** credential on the two email nodes (Email Preview To Practice and Send Chase
-  Email).
+- An **SMTP** or **Gmail** credential on the two email nodes (Email Preview
+  To Practice and Send Chase Email).
 
 ### 5. Configure it
 
 Fill in `.env` from `.env.example`, or edit the defaults at the top of the
 `Build Config` node if you are on n8n Cloud, where Code nodes cannot read `$env`.
 The sheet id (`INVOICE_TRACKER_SHEET_ID`) is read by the Google Sheets nodes,
-not by `Build Config`. The safest way to supply it, and the only way on n8n
+not by `Build Config`. The safest way to supply it, and the simplest on n8n
 Cloud, is to paste the id into all seven Google Sheets nodes in place of the
 expression: Read Invoices, Read Sent Log, Read Run Control, Append To Sent Log,
 Mark Invoice Chased, Append Run Log, and Record Hold (on the hold webhook path).
-Check all seven. Most missed nodes fail the run, but a missed **Read Sent Log**
-or **Read Run Control** does not: the run carries on without the duplicate check
-or without the hold, so the hold link in the preview silently stops working.
-After pasting, click the hold link once and confirm the next run is held.
+Check all seven. A missed Read Invoices, Append To Sent Log, Mark Invoice
+Chased or Append Run Log fails on the first run, possibly after an email has
+gone out, which is one reason for the dry-run week in step 8. A missed
+**Read Sent Log** or **Read Run Control** does not fail at all: the run carries
+on without the Sent Log safety net, or ignores a hold the practice has set.
+
+To confirm all seven are wired, run the workflow manually with `DRY_RUN=true`
+and open the output of Read Sent Log and Read Run Control: neither item should
+have an `error` field. To test the hold, type today's date into
+`Run Control` > `Hold Until`, run manually, check that the Run Log `Note` says
+the run was held, then clear the cell.
 
 On self-hosted n8n you can instead set the id in the environment and allow env
 access with `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`. Only do this if everyone who
