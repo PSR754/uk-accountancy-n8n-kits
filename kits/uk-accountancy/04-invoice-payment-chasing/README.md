@@ -96,22 +96,28 @@ source and rebuild, or the drift check will flag the workflow.
   account is strongly preferred: a personal OAuth client left in "Testing" status
   has its token revoked by Google every seven days, and the workflow silently
   stops. Share the sheet with the service account's email address.
-- An **SMTP** or **Gmail** credential on the three email nodes.
+- An **SMTP** or **Gmail** credential on the two email nodes (Email Preview To Practice and Send Chase
+  Email).
 
 ### 5. Configure it
 
 Fill in `.env` from `.env.example`, or edit the defaults at the top of the
 `Build Config` node if you are on n8n Cloud, where Code nodes cannot read `$env`.
 The sheet id (`INVOICE_TRACKER_SHEET_ID`) is read by the Google Sheets nodes,
-not by `Build Config`. On self-hosted n8n set it in the environment (and allow env
-access with `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`). That setting lets anyone who
-can edit workflows on the instance read every environment variable, so keep
-secrets in n8n credentials, not in the environment. On n8n Cloud, or if you would
-rather not change that setting, paste the id into all seven Google Sheets nodes
-in place of the expression: Read Invoices, Read Sent Log, Read Run Control,
-Append To Sent Log, Mark Invoice Chased, Append Run Log, and Record Hold (on the
-hold webhook path). A node you miss fails, and a missed Append To Sent Log means
-a re-run that day emails the same client again.
+not by `Build Config`. The safest way to supply it, and the only way on n8n
+Cloud, is to paste the id into all seven Google Sheets nodes in place of the
+expression: Read Invoices, Read Sent Log, Read Run Control, Append To Sent Log,
+Mark Invoice Chased, Append Run Log, and Record Hold (on the hold webhook path).
+Check all seven. Most missed nodes fail the run, but a missed **Read Sent Log**
+or **Read Run Control** does not: the run carries on without the duplicate check
+or without the hold, so the hold link in the preview silently stops working.
+After pasting, click the hold link once and confirm the next run is held.
+
+On self-hosted n8n you can instead set the id in the environment and allow env
+access with `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`. Only do this if everyone who
+can edit workflows on the instance is trusted: it lets them read every
+environment variable, including n8n's own settings such as `N8N_ENCRYPTION_KEY`,
+and with it every stored credential.
 
 The ones that matter on day one:
 
